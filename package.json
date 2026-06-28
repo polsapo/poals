@@ -1,0 +1,14 @@
+{
+  "name": "poals",
+  "version": "1.0.0",
+  "description": "POALS - Kurt Cup multiplayer draft game",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "socket.io": "^4.7.2",
+    "uuid": "^9.0.0"
+  }
+}

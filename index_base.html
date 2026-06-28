@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POALS</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+:root{
+  --bg:#0a0a0a;--bg2:#111;--bg3:#1a1a1a;--bg4:#222;
+  --border:#2a2a2a;--border2:#333;
+  --text:#fff;--text2:#a0a0a0;--text3:#555;
+  --green:#22c55e;--red:#ef4444;--gold:#FFD700;--amber:#f59e0b;--blue:#3b82f6;--purple:#a855f7;--pink:#e879f9;
+  --uc:#6b7280;--uc-bg:#1f2937;
+  --co:#22c55e;--co-bg:#052e16;
+  --ra:#3b82f6;--ra-bg:#0c1a3a;
+  --ep:#f97316;--ep-bg:#3b0e02;
+  --le:#818cf8;--le-bg:#1e1b4b;
+  --my:#e879f9;--my-bg:#3b0764;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+.screen{display:none}
+.screen.active{display:flex}
+
+/* ── HEADER ── */
+.site-header{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  height:52px;background:rgba(10,10,10,0.92);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+}
+.site-logo{font-size:20px;font-weight:900;letter-spacing:-1px;cursor:pointer;transition:opacity 0.15s}
+.site-logo:hover{opacity:0.7}
+.header-restart{
+  position:absolute;left:16px;font-size:11px;color:var(--text3);
+  background:none;border:none;cursor:pointer;font-family:'Inter',sans-serif;
+  padding:4px 8px;border-radius:6px;transition:all 0.12s;
+}
+.header-restart:hover{color:var(--text2);background:var(--bg3)}
+
+/* ── SHARED ── */
+.page-wrap{padding-top:52px;min-height:100vh}
+.sec-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px}
+.divider{height:1px;background:var(--border)}
+.btn-base{border-radius:8px;font-family:'Inter',sans-serif;font-weight:600;cursor:pointer;transition:all .12s;border:none;font-size:13px;padding:9px 14px}
+.btn-ghost{background:var(--bg3);color:var(--text2);border:1px solid var(--border2)}
+.btn-ghost:hover{background:var(--bg4);color:var(--text)}
+.btn-ghost:disabled{opacity:.3;cursor:not-allowed}
+.btn-primary{background:var(--text);color:var(--bg)}
+.btn-primary:hover{opacity:.88}
+.btn-ucl{background:#1e3a8a;color:#fff}
+.btn-ucl:hover{opacity:.88}
+.tier-badge{font-size:9px;font-weight:700;padding:2px 7px;border-radius:4px;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+.tier-badge.uncommon{background:var(--uc-bg);color:var(--uc)}
+.tier-badge.common{background:var(--co-bg);color:var(--co)}
+.tier-badge.rare{background:var(--ra-bg);color:var(--ra)}
+.tier-badge.epic{background:var(--ep-bg);color:var(--ep)}
+.tier-badge.legendary{background:var(--le-bg);color:var(--le)}
+.tier-badge.mythic{background:var(--my-bg);color:var(--my)}
+.squad-slot{display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:7px;background:var(--bg3);border:1px solid var(--border);min-height:34px}
+.sq-pos{font-size:10px;color:var(--text3);min-width:26px;font-weight:600}
+.sq-rat{font-size:13px;font-weight:700;min-width:24px}
+.sq-name{font-size:10px;color:var(--text2);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sq-tier{font-size:8px;padding:1px 5px;border-radius:3px;font-weight:600}
+.sq-empty{font-size:10px;color:var(--text3);font-style:italic}
+.avg-box{background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:12px;text-align:center}
+.avg-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px}
+.avg-num{font-size:34px;font-weight:800;color:var(--text);letter-spacing:-2px;line-height:1}
+.avg-num.empty{color:var(--text3);font-size:20px;font-weight:400;letter-spacing:0}
+
+/* ══════════════════════════════════════
+   HOME SCREEN
+══════════════════════════════════════ */
+#screen-home{flex-direction:column;align-items:center;justify-content:flex-start;min-height:100vh;padding:80px 24px 60px}
+.home-inner{max-width:640px;width:100%;display:flex;flex-direction:column;gap:48px}
+.home-hero{text-align:center}
+.home-title{font-size:64px;font-weight:900;letter-spacing:-3px;line-height:1}
+.home-title span{color:var(--green)}
+.home-tagline{font-size:16px;color:var(--text2);margin-top:12px;line-height:1.6;max-width:480px;margin-left:auto;margin-right:auto}
+.home-credit{font-size:13px;color:var(--text3);margin-top:8px}
+.home-start-btn{
+  margin-top:28px;background:var(--green);color:#000;
+  border:none;border-radius:12px;font-family:'Inter',sans-serif;
+  font-size:17px;font-weight:800;padding:16px 40px;cursor:pointer;
+  transition:all .15s;box-shadow:0 4px 24px rgba(34,197,94,.25);
+}
+.home-start-btn:hover{transform:translateY(-2px);box-shadow:0 6px 32px rgba(34,197,94,.35)}
+.home-section-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:16px}
+.how-to-steps{display:flex;flex-direction:column;gap:12px}
+.how-step{display:flex;align-items:flex-start;gap:14px;padding:14px 16px;background:var(--bg2);border:1px solid var(--border);border-radius:12px}
+.how-step-num{font-size:11px;font-weight:800;color:var(--green);min-width:22px;padding-top:1px}
+.how-step-content{}
+.how-step-title{font-size:13px;font-weight:700}
+.how-step-desc{font-size:12px;color:var(--text3);margin-top:2px;line-height:1.5}
+
+/* ══════════════════════════════════════
+   DRAFT SCREEN  — 3 column layout
+══════════════════════════════════════ */
+#screen-draft{flex-direction:row;min-height:calc(100vh - 52px);justify-content:space-between}
+
+/* LEFT — spin + player list */
+.draft-left{
+  width:300px;min-width:300px;background:var(--bg2);
+  border-right:1px solid var(--border);padding:20px 18px;
+  display:flex;flex-direction:column;gap:14px;
+  position:sticky;top:52px;height:calc(100vh - 52px);overflow-y:auto;
+}
+/* MIDDLE — pitch */
+.draft-mid{
+  flex:1;max-width:420px;padding:24px 20px;
+  display:flex;flex-direction:column;gap:16px;
+  min-height:calc(100vh - 52px);
+  margin:0 auto;
+}
+/* RIGHT — squad */
+.draft-right{
+  width:280px;min-width:280px;background:var(--bg2);
+  border-left:1px solid var(--border);padding:20px 18px;
+  display:flex;flex-direction:column;gap:12px;
+  position:sticky;top:52px;height:calc(100vh - 52px);overflow-y:auto;
+}
+
+/* Settings block */
+.settings-block{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.settings-row{display:flex;flex-direction:column;gap:5px}
+.settings-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.7px}
+.f-btns{display:flex;gap:4px;flex-wrap:wrap}
+.f-btn{font-size:11px;font-weight:600;padding:4px 10px;border-radius:6px;border:1px solid var(--border2);background:var(--bg4);color:var(--text2);cursor:pointer;transition:all .12s}
+.f-btn:hover{border-color:#555;color:var(--text)}
+.f-btn.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.f-btn.locked{opacity:.4;cursor:not-allowed;pointer-events:none}
+.style-btns{display:flex;gap:4px;flex-wrap:wrap}
+.style-btn{font-size:11px;font-weight:600;padding:4px 10px;border-radius:6px;border:1px solid var(--border2);background:var(--bg4);color:var(--text2);cursor:pointer;transition:all .12s}
+.style-btn:hover{border-color:#555;color:var(--text)}
+.style-btn.on{background:var(--green);color:#000;border-color:var(--green)}
+
+/* Roll button */
+.roll-btn{
+  background:var(--green);color:#000;border:none;border-radius:12px;
+  font-family:'Inter',sans-serif;font-size:17px;font-weight:800;
+  padding:15px 0;cursor:pointer;transition:all .15s;width:100%;
+  box-shadow:0 4px 20px rgba(34,197,94,.2);
+}
+.roll-btn:hover{transform:translateY(-1px);box-shadow:0 6px 28px rgba(34,197,94,.3)}
+.roll-btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+
+.reroll-row{display:flex;align-items:center;justify-content:space-between}
+.reroll-badge{font-size:10px;padding:2px 8px;border-radius:4px;background:var(--bg3);color:var(--text3);border:1px solid var(--border2)}
+.reroll-badge.used{background:rgba(239,68,68,.1);color:var(--red);border-color:rgba(239,68,68,.3)}
+
+.free-reroll-banner{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);border-radius:8px;padding:7px 10px;font-size:11px;color:var(--amber);display:none}
+
+.pick-hint{font-size:12px;color:var(--text2);font-weight:500}
+.player-list{display:flex;flex-direction:column;gap:5px}
+.p-card{
+  display:flex;align-items:center;gap:10px;padding:9px 12px;
+  border-radius:9px;border:1px solid var(--border2);background:var(--bg3);
+  cursor:pointer;transition:all .12s;
+  opacity:0;transform:translateY(8px);
+}
+.p-card.revealed{animation:cardReveal .25s ease forwards}
+@keyframes cardReveal{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.p-card:hover:not(.locked){border-color:#555;background:var(--bg4)}
+.p-card.selected{outline:2px solid var(--green);outline-offset:-1px}
+.p-card.locked{opacity:.13!important;cursor:not-allowed;pointer-events:none;transform:none!important}
+.p-card.uncommon{border-left:3px solid var(--uc)}
+.p-card.common{border-left:3px solid var(--co)}
+.p-card.rare{border-left:3px solid var(--ra)}
+.p-card.epic{border-left:3px solid var(--ep)}
+.p-card.legendary{border-left:3px solid var(--le)}
+.p-card.mythic{border-left:3px solid var(--my);background:rgba(232,121,249,.05)}
+.p-rating{font-size:21px;font-weight:800;min-width:30px}
+.p-card.mythic .p-rating{color:var(--my)}
+.p-card.legendary .p-rating{color:var(--le)}
+.p-card.epic .p-rating{color:var(--ep)}
+.p-card.rare .p-rating{color:var(--ra)}
+.p-info{flex:1;min-width:0}
+.p-name{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-cat{font-size:10px;color:var(--text3);margin-top:1px}
+
+/* Pitch */
+.pitch-section{display:flex;flex-direction:column;gap:8px;flex:1}
+.pitch-title{font-size:13px;font-weight:700}
+.pitch{
+  background:#1e4d10;
+  background-image:repeating-linear-gradient(0deg,transparent,transparent 48px,rgba(255,255,255,.03) 48px,rgba(255,255,255,.03) 50px);
+  border-radius:14px;position:relative;flex:1;min-height:360px;max-height:calc(100vh - 200px);
+  border:1px solid #1a3a0e;overflow:hidden;
+}
+.pl{position:absolute;pointer-events:none}
+.pl.h{width:100%;height:1px;background:rgba(255,255,255,.07);top:50%}
+.pl.ct{width:52px;height:52px;border-radius:50%;border:1px solid rgba(255,255,255,.07);top:50%;left:50%;transform:translate(-50%,-50%)}
+.pl.bt{width:50%;height:15%;border:1px solid rgba(255,255,255,.07);top:0;left:25%}
+.pl.bb{width:50%;height:15%;border:1px solid rgba(255,255,255,.07);bottom:0;left:25%}
+.pos-node{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px}
+.pos-circ{
+  width:40px;height:40px;border-radius:50%;
+  border:1.5px solid rgba(255,255,255,.18);background:rgba(0,0,0,.35);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  transition:all .15s;cursor:pointer;
+}
+.pos-circ:hover{border-color:rgba(255,255,255,.5);background:rgba(0,0,0,.55)}
+.pos-circ.pending-slot{border-color:var(--amber);background:rgba(245,158,11,.15);animation:glowA 1s ease-in-out infinite;cursor:pointer}
+@keyframes glowA{0%,100%{border-color:var(--amber)}50%{border-color:#f59e0b88}}
+.pos-circ.placed-uncommon{border-color:rgba(255,255,255,.6);background:rgba(10,10,10,.9)}
+.pos-circ.placed-common{border-color:var(--co);background:var(--co-bg)}
+.pos-circ.placed-rare{border-color:var(--ra);background:var(--ra-bg)}
+.pos-circ.placed-epic{border-color:var(--ep);background:var(--ep-bg)}
+.pos-circ.placed-legendary{border-color:var(--le);background:var(--le-bg)}
+.pos-circ.placed-mythic{border-color:var(--my);background:var(--my-bg)}
+.pos-rat{font-size:13px;font-weight:700;color:#fff;line-height:1.1}
+.pos-lbl{font-size:8px;color:rgba(255,255,255,.4)}
+.pos-empty{font-size:12px;color:rgba(255,255,255,.22);font-weight:600}
+.pos-name{font-size:8px;color:rgba(255,255,255,.7);max-width:58px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+
+/* Restart btn bottom left */
+.restart-fixed{position:fixed;bottom:16px;left:16px;font-size:11px;color:var(--text3);background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:5px 10px;cursor:pointer;font-family:'Inter',sans-serif;font-weight:500;transition:all .12s;z-index:50}
+.restart-fixed:hover{color:var(--text2);border-color:var(--border2)}
+
+/* ══════════════════════════════════════
+   LOADING SCREEN
+══════════════════════════════════════ */
+#screen-mode{flex-direction:column;align-items:center;justify-content:center;min-height:calc(100vh - 52px)}
+.loading-wrap{display:flex;flex-direction:column;align-items:center;gap:18px;width:100%;max-width:360px;padding:0 24px}
+.loading-comp{font-size:13px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1px}
+.loading-title{font-size:28px;font-weight:900;letter-spacing:-1px;color:var(--text)}
+.loading-match-row{display:flex;align-items:center;gap:10px;min-height:22px}
+.loading-match-round{font-size:11px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+.loading-match-opp{font-size:14px;font-weight:700;color:var(--green)}
+.loading-bars{width:100%;display:flex;flex-direction:column;gap:7px;margin-top:4px}
+.lb-track{height:3px;background:var(--bg4);border-radius:2px;overflow:hidden}
+.lb-fill{height:100%;width:0%;border-radius:2px;background:var(--green);transition:none}
+.loading-status{font-size:11px;color:var(--text3);letter-spacing:.4px}
+
+/* ══════════════════════════════════════
+   MODE SCREEN (kept for legacy ref)
+══════════════════════════════════════ */
+#screen-mode{flex-direction:column;align-items:center;justify-content:center;min-height:calc(100vh - 52px);gap:24px;padding:40px}
+.mode-title{font-size:36px;font-weight:900;letter-spacing:-1.5px;text-align:center}
+.mode-sub{font-size:15px;color:var(--text3);text-align:center}
+.mode-btns{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.mode-btn{padding:16px 32px;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;transition:all .15s;border:none;font-family:'Inter',sans-serif}
+.mode-btn.wc{background:var(--green);color:#000}
+.mode-btn.ucl{background:#1e3a8a;color:#fff}
+.mode-btn:hover{transform:translateY(-2px);opacity:.9}
+
+/* ══════════════════════════════════════
+   SIM SCREEN
+══════════════════════════════════════ */
+#screen-sim{flex-direction:row;min-height:calc(100vh - 52px)}
+.sim-left{width:220px;min-width:220px;background:var(--bg2);border-right:1px solid var(--border);padding:20px 16px;display:flex;flex-direction:column;gap:12px;position:sticky;top:52px;height:calc(100vh - 52px);overflow-y:auto}
+.sim-right{flex:1;padding:32px 40px;display:flex;flex-direction:column;gap:16px}
+.match-header{display:flex;align-items:center;justify-content:space-between}
+.match-round-lbl{font-size:12px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.7px}
+.match-comp-lbl{font-size:11px;color:var(--text3)}
+.scoreboard{background:var(--bg2);border:1px solid var(--border2);border-radius:14px;padding:18px 20px;display:flex;align-items:center;gap:12px}
+.sb-team{flex:1;font-size:15px;font-weight:700}
+.sb-team.right{text-align:right}
+.sb-score{font-size:30px;font-weight:900;letter-spacing:-1px;min-width:80px;text-align:center}
+.timeline-box{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.tl-prog-wrap{height:4px;background:var(--bg4);border-radius:2px;margin-bottom:8px;overflow:hidden}
+.tl-prog{height:100%;background:var(--green);border-radius:2px;width:0%;transition:width .1s linear}
+.tl-time{font-size:10px;color:var(--text3);text-align:right;margin-bottom:6px}
+.tl-evs{display:flex;flex-direction:column;gap:2px;min-height:40px}
+.tl-ev{font-size:12px;line-height:1.5}
+.tl-ev.us{color:var(--green);font-weight:600}
+.tl-ev.them{color:var(--text3)}
+.pen-box{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:14px}
+.pen-title{font-size:11px;font-weight:700;text-align:center;color:var(--text2);text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.pen-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pen-col-hdr{font-size:10px;font-weight:700;color:var(--text2);margin-bottom:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pen-row{display:flex;align-items:center;gap:5px;font-size:11px;min-height:22px}
+.pen-row.scored{color:var(--green);font-weight:600}
+.pen-row.missed{color:var(--red)}
+.pen-icon{font-size:13px;min-width:18px}
+.pen-result{text-align:center;font-size:13px;font-weight:700;margin-top:10px;padding-top:8px;border-top:1px solid var(--border)}
+.next-btn-wrap{text-align:center;margin-top:8px}
+
+/* ══════════════════════════════════════
+   RESULT SCREEN
+══════════════════════════════════════ */
+#screen-result{flex-direction:column;align-items:center;min-height:calc(100vh - 52px);padding:32px 20px;gap:0}
+.result-inner{width:100%;max-width:560px;display:flex;flex-direction:column;gap:14px}
+.result-hero{background:var(--bg3);border:1px solid var(--border2);border-radius:16px;padding:28px 24px;text-align:center}
+.res-icon{font-size:48px;margin-bottom:10px}
+.res-tournament{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px}
+.res-placement{font-size:24px;font-weight:900;letter-spacing:-.5px}
+.res-placement.gold{color:var(--gold)}
+.res-placement.silver{color:#d1d5db}
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.stat-box{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:14px 12px;text-align:center}
+.stat-val{font-size:26px;font-weight:900;letter-spacing:-1px}
+.stat-val.green{color:var(--green)}
+.stat-val.red{color:var(--red)}
+.stat-val.amber{color:var(--amber)}
+.stat-lbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-top:3px}
+.award-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.award-box{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:14px}
+.award-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px}
+.award-player{font-size:14px;font-weight:700}
+.award-detail{font-size:12px;color:var(--text3);margin-top:2px}
+.award-box.gold-box{border-color:rgba(255,215,0,.25);background:rgba(255,215,0,.04)}
+.award-box.gold-box .award-label{color:var(--gold)}
+
+/* Match result dropdown */
+.mrr{background:var(--bg3);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.mrr-header{display:flex;align-items:center;gap:10px;padding:11px 14px;cursor:pointer;user-select:none;transition:background .1s}
+.mrr-header:hover{background:var(--bg4)}
+.mrr-round{font-size:10px;color:var(--text3);min-width:70px}
+.mrr-opp{font-size:13px;font-weight:600;flex:1}
+.mrr-score{font-size:14px;font-weight:800;padding:1px 9px;border-radius:6px;background:var(--bg4)}
+.mrr-score.w{color:var(--green)}.mrr-score.l{color:var(--red)}
+.mrr-pen{font-size:10px;color:var(--text3);margin-left:4px}
+.mrr-chevron{font-size:11px;color:var(--text3);transition:transform .2s;margin-left:4px}
+.mrr-chevron.open{transform:rotate(180deg)}
+.mrr-body{display:none;padding:0 14px 10px;border-top:1px solid var(--border)}
+.mrr-body.open{display:block}
+.mrr-ev{font-size:11px;line-height:1.7}
+.mrr-ev.us{color:var(--amber);font-weight:600}
+.mrr-ev.them{color:var(--text3)}
+
+/* Season overview */
+.season-overview{background:var(--bg3);border:1px solid var(--border2);border-radius:12px;padding:16px}
+.season-overview-title{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.6px;margin-bottom:14px}
+.double-banner{text-align:center;font-size:18px;font-weight:900;letter-spacing:-.5px;color:var(--gold);margin-bottom:12px;text-shadow:0 0 20px rgba(255,215,0,.4)}
+
+/* Trophy display */
+.trophy-row{display:flex;gap:20px;justify-content:center;margin-bottom:14px}
+.trophy-item{display:flex;flex-direction:column;align-items:center;gap:6px}
+.trophy-icon-wrap{width:64px;height:64px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:32px;border:1.5px solid var(--border2);background:var(--bg4);transition:all .3s}
+.trophy-icon-wrap.won{border-color:var(--gold);background:rgba(255,215,0,.08);box-shadow:0 0 18px rgba(255,215,0,.2)}
+.trophy-icon-wrap.not-played{opacity:.3;filter:grayscale(1)}
+.trophy-icon-wrap.lost{opacity:.5;filter:grayscale(0.6)}
+.trophy-stage{font-size:11px;font-weight:700;color:var(--text3);text-align:center}
+.trophy-stage.won{color:var(--gold)}
+.trophy-stage.lost{color:var(--text3)}
+
+.overview-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+
+.play-again-section{display:flex;flex-direction:column;gap:8px}
+.play-again-label{font-size:11px;color:var(--text3);font-weight:600}
+.play-btns{display:flex;gap:8px;flex-wrap:wrap}
+.new-draft-btn{padding:11px;border-radius:10px;font-size:13px;font-weight:700;background:var(--bg3);color:var(--text2);border:1px solid var(--border2);cursor:pointer;font-family:'Inter',sans-serif;transition:all .12s;width:100%}
+.new-draft-btn:hover{background:var(--bg4);color:var(--text)}
+.matches-section{display:flex;flex-direction:column;gap:5px}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="site-header">
+  <button class="header-restart" onclick="goHome()">← Home</button>
+  <div class="site-logo" onclick="goHome()">POALS</div>
+</div>
+
+<!-- ═══ HOME SCREEN ═══ -->
+<div id="screen-home" class="screen active page-wrap">
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:60px 24px 60px;gap:48px">
+    <div class="home-inner">
+      <div class="home-hero">
+        <div class="home-title">P<span>O</span>ALS</div>
+        <div class="home-tagline">A 38-0 inspired 5-a-side draft game featuring members of Kurt0411's community. Spin the wheel, build your squad, and take on the world.</div>
+        <div class="home-credit" style="margin-top:12px">Made by Kurt0411 VODs · Inspired by 38-0</div>
+        <button class="home-start-btn" onclick="goDraft()">Build Your Squad →</button>
+      </div>
+      <div>
+        <div class="home-section-title">How to Play</div>
+        <div class="how-to-steps">
+          <div class="how-step"><div class="how-step-num">01</div><div class="how-step-content"><div class="how-step-title">Pick your formation</div><div class="how-step-desc">Choose 1-2-1 (balanced) or 1-1-2 (attack-heavy). Settings lock once you start rolling.</div></div></div>
+          <div class="how-step"><div class="how-step-num">02</div><div class="how-step-content"><div class="how-step-title">Spin the wheel</div><div class="how-step-desc">7 community members appear. Each has a rarity tier — Uncommon up to Mythic. Kurt0411 and MCFC are the only players who can hit 99.</div></div></div>
+          <div class="how-step"><div class="how-step-num">03</div><div class="how-step-content"><div class="how-step-title">Draft and place</div><div class="how-step-desc">Pick a player, then click their matching slot on the pitch. GK in GK, ATT in ATT. You get 2 rerolls — the second unlocks after placing 2 players.</div></div></div>
+          <div class="how-step"><div class="how-step-num">04</div><div class="how-step-content"><div class="how-step-title">Play the World Cup</div><div class="how-step-desc">Once your squad is full, hit Play World Cup. RO32 through to the Final — one shot, no replays. The bracket seeds tougher teams later.</div></div></div>
+          <div class="how-step"><div class="how-step-num">05</div><div class="how-step-content"><div class="how-step-title">Watch the simulation</div><div class="how-step-desc">Each match plays out with live goals, assists, and penalty shootouts. Submit your result to the leaderboard when you're done.</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ DRAFT SCREEN ═══ -->
+<div id="screen-draft" class="screen page-wrap">
+  <!-- LEFT: spin + players -->
+  <div class="draft-left">
+    <div class="sec-label">Settings</div>
+    <div class="settings-block" id="settings-block">
+      <div class="settings-row">
+        <div class="settings-label">Formation</div>
+        <div class="f-btns" id="f-btns">
+          <div class="f-btn on" data-f="1-2-1" onclick="setF(this)">1-2-1</div>
+          <div class="f-btn" data-f="1-1-2" onclick="setF(this)">1-1-2</div>
+        </div>
+      </div>
+
+    </div>
+    <div class="divider"></div>
+    <button class="roll-btn" id="roll-btn" onclick="doRoll()">🎰 Spin the Wheel</button>
+    <div class="reroll-row">
+      <span style="font-size:11px;color:var(--text3)">Reroll</span>
+      <span class="reroll-badge" id="rbadge">2 left</span>
+    </div>
+    <button class="btn-base btn-ghost" id="rbtn" onclick="doReroll()" disabled style="font-size:11px">Reroll spin</button>
+    <div id="free-reroll-banner" class="free-reroll-banner">⚠️ All options locked — free reroll!</div>
+    <div id="pick-area" style="display:none;flex-direction:column;gap:8px">
+      <div class="pick-hint" id="pick-hint">Pick a player</div>
+      <div class="player-list" id="player-list"></div>
+    </div>
+    <div style="margin-top:auto">
+      <button class="btn-base btn-primary" id="simbtn" onclick="playWorldCup()" style="display:none;width:100%">🌍 Play World Cup</button>
+    </div>
+  </div>
+
+  <!-- MIDDLE: pitch -->
+  <div class="draft-mid">
+    <div style="font-size:20px;font-weight:800;letter-spacing:-.5px" id="draft-title">Build your squad</div>
+    <div style="font-size:13px;color:var(--text3);margin-top:-8px" id="draft-sub">Choose a formation, then spin the wheel</div>
+    <div class="pitch-section">
+      <div class="pitch" id="pitch">
+        <div class="pl h"></div>
+        <div class="pl ct"></div>
+        <div class="pl bt"></div>
+        <div class="pl bb"></div>
+        <div id="pnodes"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: squad -->
+  <div class="draft-right">
+    <div class="sec-label">Your Squad</div>
+    <div class="avg-box">
+      <div class="avg-label">Avg Rating</div>
+      <div class="avg-num empty" id="draft-avg">—</div>
+    </div>
+    <div class="squad-list" id="left-squad"></div>
+    <div style="margin-top:auto;padding-top:12px">
+      <button class="btn-base btn-ghost" onclick="restart()" style="width:100%;font-size:11px;color:var(--text3)">↩ Restart</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ LOADING SCREEN ═══ -->
+<div id="screen-mode" class="screen page-wrap">
+  <div class="loading-wrap">
+    <div class="loading-comp">🌍 World Cup 2026</div>
+    <div class="loading-title">Loading Tournament</div>
+    <div class="loading-match-row">
+      <span class="loading-match-round" id="load-round"></span>
+      <span class="loading-match-opp" id="load-opp"></span>
+    </div>
+    <div class="loading-bars">
+      <div class="lb-track"><div class="lb-fill" id="lb1"></div></div>
+      <div class="lb-track"><div class="lb-fill" id="lb2"></div></div>
+      <div class="lb-track"><div class="lb-fill" id="lb3"></div></div>
+    </div>
+    <div class="loading-status" id="load-status">Preparing squads…</div>
+  </div>
+</div>
+
+<!-- ═══ SIM SCREEN ═══ -->
+<div id="screen-sim" class="screen page-wrap">
+  <div class="sim-left">
+    <div class="sec-label">Your Squad</div>
+    <div class="avg-box">
+      <div class="avg-label">Avg Rating</div>
+      <div class="avg-num" id="sim-avg">—</div>
+    </div>
+    <div class="squad-list" id="sim-squad"></div>
+  </div>
+  <div class="sim-right">
+    <div id="sim-content" style="display:flex;flex-direction:column;gap:16px"></div>
+  </div>
+</div>
+
+<!-- ═══ RESULT SCREEN ═══ -->
+<div id="screen-result" class="screen page-wrap">
+  <div class="result-inner">
+    <div class="result-hero" id="result-hero"></div>
+    <div class="stats-grid" id="stats-grid"></div>
+    <div class="award-grid" id="award-grid"></div>
+    <div class="sec-label">Match Results</div>
+    <div class="matches-section" id="result-matches"></div>
+    <div class="sec-label">Your Squad</div>
+    <div class="avg-box" id="result-avg-box" style="margin-bottom:8px">
+      <div class="avg-label">Avg Rating</div>
+      <div class="avg-num" id="result-avg">—</div>
+    </div>
+    <div class="squad-list" id="result-squad" style="display:flex;flex-direction:column;gap:4px"></div>
+    <button class="new-draft-btn" onclick="restart()">↩ New Draft</button>
+  </div>
+</div>
+
+<script>
+const MEMBERS=[
+  {n:"Kurt0411",m:true},{n:"Kurt0411 Highlights",m:true},{n:"Kurt0411 VODs",m:false},
+  {n:"MCFC",m:true},{n:"A1",m:true},{n:"adrd",m:false},{n:"RichyMcG",m:false},
+  {n:"Milan Champions of Italy",m:false},{n:"Zyeon",m:false},{n:"Auceey",m:false},
+  {n:"Notkrasi",m:false},{n:"Cosmic",m:false},{n:"Traiq",m:false},{n:"Stokes",m:false},
+  {n:"NickRTFM",m:false},{n:"Oscar",m:false},{n:"MrNP",m:false},{n:"Theodoor Cruze",m:false},
+  {n:"KyrieFC",m:false},{n:"Yagami",m:false},{n:"Dpowered",m:false},{n:"Yattle",m:false},
+  {n:"Pati",m:false},{n:"Abz",m:false},{n:"Amory",m:false},{n:"Lily",m:false},
+  {n:"Momo",m:false},{n:"Clint",m:false},{n:"Rossified",m:false},{n:"Frostbite",m:false},
+  {n:"Appie",m:false},{n:"Trond",m:false},{n:"Kalesvara1",m:false},{n:"Zeyad",m:false},
+  {n:"Zmohad",m:false},{n:"EB",m:false},{n:"Don Ado",m:false},{n:"Gyo",m:false},
+  {n:"Estrela",m:false},{n:"Ezikikek",m:false},{n:"Pluto",m:false},{n:"Basement",m:false},{n:"Sqeet",m:false},
+  {n:"Hoodiemelo",m:false},{n:"tixztz",m:false},{n:"owReformed",m:false},{n:"Marko",m:false},
+  {n:"MasterDark",m:false},{n:"Pilot",m:false},{n:"MarcoPicks",m:false},{n:"Packet",m:false},
+  {n:"X17 Tips",m:false},{n:"Zealand",m:false},{n:"Lollujo",m:false}
+];
+// Teams indexed 0=best. Seeded by strength for bracket logic.
+const WC_TEAMS=[
+  // Tier 1: Top 10 — Final/SF only
+  "Argentina","France","Spain","Germany","England","Portugal","Brazil","Morocco","Norway","Netherlands",
+  // Tier 2: 11-24 — RO16/QF range
+  "Japan","United States","Mexico","Colombia","Switzerland","Ivory Coast","Canada","Egypt",
+  "Croatia","Austria","Ghana","Algeria","Belgium","South Korea",
+  // Tier 3: 25-48 — RO32 fodder
+  "Paraguay","Australia","Sweden","Scotland","Iran","Senegal","Bosnia and Herzegovina","DR Congo",
+  "Cape Verde","Czechia","Uruguay","Ecuador","Saudi Arabia","New Zealand","South Africa","Curacao",
+  "Qatar","Uzbekistan","Iraq","Haiti","Jordan","Panama","Tunisia","Türkiye"
+];
+// Pools by round: which team indices can appear
+const WC_POOLS={
+  0:[...Array(38).keys()].slice(10),   // RO32: teams 10-47
+  1:[...Array(30).keys()].slice(7),    // RO16: teams 7-29
+  2:[...Array(18).keys()].slice(4),    // QF:   teams 4-17
+  3:[...Array(10).keys()].slice(2),    // SF:   teams 2-9
+  4:[...Array(10).keys()].slice(0)     // Final: top 10
+};
+const ROUNDS=["Round of 32","Round of 16","Quarter-final","Semi-final","Final"];
+const FORMATIONS={
+  "1-2-1":[{pos:"GK",cat:"GK",x:50,y:86},{pos:"DEF",cat:"DEF",x:30,y:65},{pos:"DEF",cat:"DEF",x:70,y:65},{pos:"MID",cat:"MID",x:50,y:43},{pos:"ATT",cat:"ATT",x:50,y:17}],
+  "1-1-2":[{pos:"GK",cat:"GK",x:50,y:86},{pos:"DEF",cat:"DEF",x:50,y:65},{pos:"MID",cat:"MID",x:50,y:44},{pos:"ATT",cat:"ATT",x:28,y:17},{pos:"ATT",cat:"ATT",x:72,y:17}]
+};
+
+// Match style — always standard
+const STYLES={
+  standard:{goalMult:1.0,drawBonus:0.11,name:"Standard"}
+};
+
+let S={
+  formation:"1-2-1",style:"standard",squad:[],pending:null,
+  rerollsLeft:2,freeRerollAvailable:false,specialUsed:false,currentOptions:[],
+  settingsLocked:false,
+  matchResults:[],simMode:null,simRound:0,simOpponents:[],
+  gkFlip:false,tournamentPlayed:false,
+  playerGoals:{},playerAssists:{},
+  seasons:[] // [{mode, matchResults, playerGoals, playerAssists, won}]
+};
+
+function sh(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+function rnd(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+function getPos(){return FORMATIONS[S.formation];}
+
+// Rating tier definitions per player
+// S-tier: always 99 on mythic
+const S_TIER=new Set(["Kurt0411","MCFC"]);
+// A-tier: 96-98 ceiling on mythic/legendary
+const A_TIER=new Set(["Kurt0411 Highlights","Stokes","Traiq","A1"]);
+// Weak players: hard capped at 84
+const WEAK_PLAYERS=new Set(["tixztz","owReformed","Marko","MasterDark","MarcoPicks","Packet","X17 Tips"]);
+// Fixed range: always 81-89 regardless of tier
+const CAPPED_PLAYERS=new Set(["Zealand","Lollujo"]);
+
+function tierRating(t,isMN,name){
+  if(CAPPED_PLAYERS.has(name)) return rnd(81,89);
+  if(WEAK_PLAYERS.has(name)){
+    if(t==="epic"||t==="legendary"||t==="mythic")return rnd(80,84);
+    if(t==="rare")return rnd(78,82);
+    if(t==="common")return rnd(72,78);
+    return rnd(65,72);
+  }
+  if(S_TIER.has(name)){
+    if(t==="mythic")return 99;
+    if(t==="legendary")return isMN?rnd(94,97):rnd(92,95);
+    if(t==="epic")return rnd(88,91);
+    if(t==="rare")return rnd(84,87);
+    if(t==="common")return rnd(76,83);
+    return rnd(68,75);
+  }
+  if(A_TIER.has(name)){
+    if(t==="mythic")return rnd(96,98);
+    if(t==="legendary")return isMN?rnd(92,95):rnd(90,93);
+    if(t==="epic")return rnd(87,90);
+    if(t==="rare")return rnd(83,86);
+    if(t==="common")return rnd(75,82);
+    return rnd(68,74);
+  }
+  // Everyone else — standard pool
+  if(t==="mythic")return rnd(93,96);
+  if(t==="legendary")return isMN?rnd(89,92):rnd(87,91);
+  if(t==="epic")return rnd(84,88);
+  if(t==="rare")return rnd(80,84);
+  if(t==="common")return rnd(73,79);
+  return rnd(65,72);
+}
+function rollTier(isMN){
+  if(isMN)return Math.random()<0.06?"mythic":"legendary";
+  const r=Math.random();
+  if(r<0.005)return"mythic";if(r<0.018)return"legendary";
+  if(r<0.055)return"epic";if(r<0.13)return"rare";
+  if(r<0.48)return"common";return"uncommon";
+}
+function makePlayer(mb,forceGK){
+  const isMN=mb.m,tier=rollTier(isMN),rating=tierRating(tier,isMN,mb.n);
+  let cat;
+  if(forceGK)cat="GK";
+  else{const r=Math.random();if(r<0.13)cat="GK";else if(r<0.42)cat="DEF";else if(r<0.72)cat="MID";else cat="ATT";}
+  return{name:mb.n,rating,tier,cat,isMN};
+}
+function catStatus(){
+  const needed={GK:0,DEF:0,MID:0,ATT:0},filled={GK:0,DEF:0,MID:0,ATT:0};
+  getPos().forEach((p,i)=>{needed[p.cat]++;if(S.squad[i])filled[p.cat]++;});
+  return{needed,filled};
+}
+function openCats(){const{needed,filled}=catStatus();return Object.keys(needed).filter(c=>filled[c]<needed[c]);}
+function getAvg(){
+  const f=S.squad.filter(Boolean);
+  if(!f.length)return null;
+  return Math.round(f.reduce((s,p)=>s+p.rating,0)/f.length);
+}
+function updateDraftAvg(){
+  const a=getAvg(),el=document.getElementById("draft-avg");
+  if(a){el.textContent=a;el.className="avg-num";}
+  else{el.textContent="—";el.className="avg-num empty";}
+}
+
+function setF(el){
+  if(S.settingsLocked)return;
+  document.querySelectorAll(".f-btn").forEach(b=>b.classList.remove("on"));
+  el.classList.add("on");S.formation=el.dataset.f;
+  S.squad=[];S.pending=null;S.currentOptions=[];
+  document.getElementById("pick-area").style.display="none";
+  updateDraftAvg();renderPitch();renderLeftSquad();updateSimBtn();
+}
+function setStyle(el){
+  if(S.settingsLocked)return;
+  document.querySelectorAll(".style-btn").forEach(b=>b.classList.remove("on"));
+  el.classList.add("on");S.style=el.dataset.s;
+}
+function lockSettings(){
+  S.settingsLocked=true;
+  document.querySelectorAll(".f-btn").forEach(b=>b.classList.add("locked"));
+  document.getElementById("settings-block").style.opacity=".6";
+}
+
+async function doRoll(isFree){
+  if(!S.settingsLocked) lockSettings();
+
+  const taken=S.squad.filter(Boolean).map(p=>p.name);
+  let pool=sh(MEMBERS.filter(m=>!taken.includes(m.n))).slice(0,20);
+  // Check if GK slot is still needed
+  const gkNeeded=!S.squad.some((p,i)=>p&&getPos()[i]&&getPos()[i].cat==="GK");
+  const options=[];
+  for(let i=0;i<7&&i<pool.length;i++) options.push(makePlayer(pool[i],false));
+  // If GK is still needed and no GK rolled naturally, force one card to be GK
+  if(gkNeeded&&!options.some(o=>o.cat==="GK")&&options.length){
+    options[options.length-1]=makePlayer(pool[options.length-1],true);
+  }
+  options.sort((a,b)=>b.rating-a.rating);
+  S.currentOptions=options;S.pending=null;
+
+  const open=openCats();
+  const anyUsable=options.some(o=>open.includes(o.cat));
+  const banner=document.getElementById("free-reroll-banner");
+
+  if(!anyUsable&&!isFree){
+    // grant free reroll — but only if not already granted
+    if(!S.freeRerollAvailable){
+      S.freeRerollAvailable=true;
+      banner.style.display="block";
+    }
+  } else if(isFree||anyUsable){
+    banner.style.display="none";
+    S.freeRerollAvailable=false;
+  }
+
+  document.getElementById("roll-btn").disabled=true;
+  updateRerollBadge();
+  document.getElementById("rbtn").disabled=S.rerollsLeft<=0&&!S.freeRerollAvailable;
+  const pa=document.getElementById("pick-area");
+  pa.style.display="flex";
+  document.getElementById("pick-hint").textContent="Pick a player — then click a matching slot";
+
+  const list=document.getElementById("player-list");list.innerHTML="";
+  const{needed,filled}=catStatus();
+  for(let i=0;i<options.length;i++){
+    const p=options[i];
+    const catFull=filled[p.cat]>=needed[p.cat];
+    const el=document.createElement("div");
+    el.className=`p-card ${p.tier}${catFull?" locked":""}`;
+    el.innerHTML=`<div class="p-rating">${p.rating}</div><div class="p-info"><div class="p-name">${p.name}</div><div class="p-cat">${p.cat}</div></div><span class="tier-badge ${p.tier}">${p.tier[0].toUpperCase()+p.tier.slice(1)}</span>`;
+    if(!catFull)el.onclick=()=>selectPlayer(i);
+    list.appendChild(el);
+    await sleep(i===0?0:110);
+    el.classList.add("revealed");
+  }
+  renderPitch();
+}
+
+function doReroll(){
+  if(S.freeRerollAvailable){
+    S.freeRerollAvailable=false;
+    document.getElementById("free-reroll-banner").style.display="none";
+    doRoll(true);
+    return;
+  }
+  if(S.rerollsLeft<=0)return;
+  // Second reroll (when 1 left starting from 2) locked until 2 players placed
+  const placed=S.squad.filter(Boolean).length;
+  if(S.rerollsLeft===1&&placed<2)return;
+  S.rerollsLeft--;
+  updateRerollBadge();
+  document.getElementById("rbtn").disabled=S.rerollsLeft<=0&&!S.freeRerollAvailable;
+  doRoll(false);
+}
+
+function updateRerollBadge(){
+  const placed=S.squad.filter(Boolean).length;
+  const badge=document.getElementById("rbadge");
+  const btn=document.getElementById("rbtn");
+  if(S.rerollsLeft<=0&&!S.freeRerollAvailable){
+    badge.textContent="0 left";badge.className="reroll-badge used";
+    btn.disabled=true;
+  } else if(S.rerollsLeft===1&&placed<2){
+    badge.textContent="1 left (place 2 players first)";badge.className="reroll-badge";
+    btn.disabled=true;
+  } else {
+    badge.textContent=`${S.rerollsLeft} left`;badge.className="reroll-badge";
+  }
+}
+
+function selectPlayer(i){
+  S.pending=S.currentOptions[i];
+  document.querySelectorAll(".p-card").forEach((c,ci)=>c.classList.toggle("selected",ci===i));
+  renderPitch();
+  document.getElementById("pick-hint").textContent=`Place ${S.pending.name} — click a ${S.pending.cat} slot`;
+}
+
+function selectPitchSlot(i){
+  if(!S.pending||S.squad[i])return;
+  if(getPos()[i].cat!==S.pending.cat)return;
+  const p=S.pending;
+  S.squad[i]=p;S.pending=null;S.currentOptions=[];
+  document.getElementById("pick-area").style.display="none";
+  document.getElementById("roll-btn").disabled=false;
+  document.getElementById("rbtn").disabled=S.rerollsLeft<=0&&!S.freeRerollAvailable;
+  renderPitch();renderLeftSquad();updateDraftAvg();updateSimBtn();updateRerollBadge();
+  const filled=S.squad.filter(Boolean).length,total=getPos().length;
+  if(filled===total){
+    document.getElementById("draft-title").textContent="Squad complete";
+    document.getElementById("draft-sub").textContent="Pick your tournament when ready";
+    document.getElementById("roll-btn").disabled=true;
+  } else {
+    document.getElementById("draft-title").textContent=`${total-filled} slot${total-filled!==1?"s":""} left`;
+    document.getElementById("draft-sub").textContent="Roll for your next player";
+  }
+}
+
+function renderPitch(){
+  const c=document.getElementById("pnodes");c.innerHTML="";
+  getPos().forEach((p,i)=>{
+    const filled=S.squad[i];
+    const n=document.createElement("div");n.className="pos-node";n.style.cssText=`left:${p.x}%;top:${p.y}%`;
+    let cirCls="",inner="",clickable=false;
+    if(filled){
+      cirCls=`placed-${filled.tier}`;
+      inner=`<div class="pos-rat">${filled.rating}</div><div class="pos-lbl">${p.pos}</div>`;
+    } else if(S.pending){
+      if(p.cat===S.pending.cat){cirCls="pending-slot";clickable=true;}
+      inner=`<div class="pos-empty">${p.pos}</div>`;
+    } else {
+      inner=`<div class="pos-empty">${p.pos}</div>`;
+    }
+    const nm=filled?filled.name.split(" ").slice(0,2).join(" "):"";
+    n.innerHTML=`<div class="pos-circ ${cirCls}">${inner}</div><div class="pos-name">${nm}</div>`;
+    if(clickable)n.querySelector(".pos-circ").onclick=()=>selectPitchSlot(i);
+    c.appendChild(n);
+  });
+}
+
+function renderLeftSquad(){
+  const el=document.getElementById("left-squad");el.innerHTML="";
+  getPos().forEach((pos,i)=>{
+    const p=S.squad[i],row=document.createElement("div");row.className="squad-slot";
+    if(p){
+      const rc=p.tier==="mythic"?"var(--my)":p.tier==="legendary"?"var(--le)":p.tier==="epic"?"var(--ep)":p.tier==="rare"?"var(--ra)":"var(--text)";
+      row.innerHTML=`<span class="sq-pos">${pos.pos}</span><span class="sq-rat" style="color:${rc}">${p.rating}</span><span class="sq-name">${p.name}</span><span class="sq-tier tier-badge ${p.tier}">${p.tier[0].toUpperCase()}</span>`;
+    } else {
+      row.innerHTML=`<span class="sq-pos">${pos.pos}</span><span class="sq-empty">empty</span>`;
+    }
+    el.appendChild(row);
+  });
+}
+
+function updateSimBtn(){
+  const filled=S.squad.filter(Boolean).length;
+  document.getElementById("simbtn").style.display=filled===getPos().length?"block":"none";
+}
+
+function getSquadAvg(){
+  const f=S.squad.filter(Boolean);
+  return Math.round(f.reduce((s,p)=>s+p.rating,0)/f.length);
+}
+
+async function playWorldCup(){
+  if(S.tournamentPlayed)return;
+  // Pick one opponent per round from the correct seeded pool, no repeats
+  const used=new Set();
+  S.simOpponents=[];
+  for(let r=0;r<5;r++){
+    const pool=WC_POOLS[r].filter(i=>!used.has(i));
+    const pick=pool[Math.floor(Math.random()*pool.length)];
+    used.add(pick);
+    S.simOpponents.push(WC_TEAMS[pick]);
+  }
+  // Show loading screen
+  showScreen("screen-mode");
+  document.getElementById("load-round").textContent="Round of 32";
+  document.getElementById("load-opp").textContent=S.simOpponents[0];
+  document.getElementById("load-status").textContent="Preparing squads…";
+
+  const statuses=["Seeding the bracket…","Warming up the engine…","It's time."];
+  const bars=[document.getElementById("lb1"),document.getElementById("lb2"),document.getElementById("lb3")];
+  for(let i=0;i<3;i++){
+    bars[i].style.transition="width 0.55s cubic-bezier(0.4,0,0.2,1)";
+    bars[i].style.width="100%";
+    document.getElementById("load-status").textContent=statuses[i];
+    await sleep(600);
+  }
+  await sleep(200);
+  startSim();
+}
+
+function showMode(){} // no-op kept for safety
+
+async function startSim(){
+  if(S.tournamentPlayed)return;
+  S.tournamentPlayed=true;S.simMode="wc";S.matchResults=[];S.simRound=0;
+  S.playerGoals={};S.playerAssists={};
+  document.getElementById("sim-avg").textContent=getSquadAvg();
+  renderSimSquad();
+  showScreen("screen-sim");
+  await runMatch();
+}
+
+function renderSimSquad(){
+  const el=document.getElementById("sim-squad");el.innerHTML="";
+  getPos().forEach((pos,i)=>{
+    const p=S.squad[i];if(!p)return;
+    const rc=p.tier==="mythic"?"var(--my)":p.tier==="legendary"?"var(--le)":p.tier==="epic"?"var(--ep)":p.tier==="rare"?"var(--ra)":"var(--text)";
+    const row=document.createElement("div");row.className="squad-slot";
+    row.innerHTML=`<span class="sq-pos">${pos.pos}</span><span class="sq-rat" style="color:${rc}">${p.rating}</span><span class="sq-name">${p.name}</span><span class="sq-tier tier-badge ${p.tier}">${p.tier[0].toUpperCase()}</span>`;
+    el.appendChild(row);
+  });
+}
+
+async function runMatch(){
+  const content=document.getElementById("sim-content");content.innerHTML="";
+  const ri=S.simRound,opp=S.simOpponents[ri],rName=ROUNDS[ri];
+  const nextOpp=ri<4?S.simOpponents[ri+1]:null;
+  const st=STYLES[S.style];
+  // Opponent rating based on their seed: top team (idx 0) = ~92, bottom (idx 47) = ~62
+  const teamIdx=WC_TEAMS.indexOf(opp);
+  const oppRat=Math.round(92-(teamIdx/47)*30)+rnd(-2,2);
+
+  // ── Positional engine ──────────────────────────────────────────
+  // Pull ratings by position category
+  const posDefs=getPos();
+  const bycat={GK:[],DEF:[],MID:[],ATT:[]};
+  posDefs.forEach((p,i)=>{if(S.squad[i])bycat[p.cat].push(S.squad[i].rating);});
+
+  const avg=r=>r.length?r.reduce((a,b)=>a+b,0)/r.length:75;
+
+  const gkRat   = avg(bycat.GK);
+  const defRat  = avg(bycat.DEF);
+  const midRat  = avg(bycat.MID);
+  const attRat  = avg(bycat.ATT);
+
+  // Formation balance modifier — more defenders = more defensive solidity
+  const nDef=bycat.DEF.length, nMid=bycat.MID.length, nAtt=bycat.ATT.length;
+  // 1-3 (lots of ATT) → defence penalty; 3-1 (lots of DEF) → attack penalty
+  const defBalance = nDef>=2 ? 1.0 : nDef===1 ? 0.82 : 0.70;
+  const attBalance = nAtt>=2 ? 1.0 : nAtt===1 ? 0.88 : 0.78;
+
+  // Attack power: MID feeds ATT
+  const attackPow = (attRat*0.6 + midRat*0.4) * attBalance;
+  // Defence power: GK is most important for keeping goals out, DEF next
+  const defencePow = (gkRat*0.45 + defRat*0.55) * defBalance;
+
+  // Win probability — based on attack vs opponent, and defence vs opponent
+  const attackEdge  = (attackPow - oppRat) * 0.028;
+  const defenceEdge = (defencePow - oppRat) * 0.018;
+  const rawWinP = 0.5 + attackEdge*0.6 + defenceEdge*0.4;
+  const finalWinP = Math.min(0.85, Math.max(0.12, rawWinP));
+  const drawChance = 0.11 + (Math.abs(attackPow-defencePow)<5?0.04:0);
+
+  const rand=Math.random();
+  const win=rand<finalWinP;
+  const drawRand=Math.random();
+  const draw=!win&&drawRand<drawChance;
+
+  // Goals: genuinely random within ranges driven by attack/defence advantage
+  const attAdv = Math.max(0, attackPow - oppRat*0.85) / 12;
+  const defAdv = Math.max(0, oppRat*0.9 - defencePow) / 12;
+
+  let myG=0,oppG=0;
+  if(win){
+    myG=rnd(1, Math.max(3, Math.round(2+attAdv+Math.random()*2)));
+    oppG=rnd(0, Math.max(1, Math.round(defAdv*2+Math.random())));
+    // Make sure we actually won
+    if(oppG>=myG) oppG=myG-1;
+  } else if(draw){
+    myG=rnd(0,3);oppG=myG;
+  } else {
+    oppG=rnd(1, Math.max(3, Math.round(2+defAdv+Math.random()*2)));
+    myG=rnd(0, Math.max(1, Math.round(attAdv*2+Math.random())));
+    if(myG>=oppG) myG=oppG-1;
+  }
+
+  const sq=sh([...S.squad.filter(Boolean)]);
+  const attackers=sq.filter(p=>p.cat==="ATT");
+  const mids=sq.filter(p=>p.cat==="MID");
+  const defenders=sq.filter(p=>p.cat==="DEF");
+  // Weighted scorer pool: ATT most likely, MID can score, DEF rarely, GK never
+  const scorerPool=[...attackers,...attackers,...mids,...defenders.slice(0,1)].filter(Boolean);
+  const useScorerPool=scorerPool.length?scorerPool:sq.filter(p=>p.cat!=="GK");
+  // Assister pool: MID most likely, then ATT, then DEF
+  const assisterPool=[...mids,...mids,...attackers,...defenders].filter(Boolean);
+
+  const evts=[];
+  for(let g=0;g<myG;g++){
+    const scorer=useScorerPool[Math.floor(Math.random()*useScorerPool.length)];
+    const possibleAssist=assisterPool.filter(p=>p.name!==scorer.name);
+    const assister=possibleAssist.length&&Math.random()<0.75?possibleAssist[Math.floor(Math.random()*possibleAssist.length)]:null;
+    evts.push({min:rnd(1,89),scorer:scorer.name,assister:assister?assister.name:null,us:true});
+  }
+  for(let g=0;g<oppG;g++) evts.push({min:rnd(1,89),scorer:opp,assister:null,us:false});
+  evts.sort((a,b)=>a.min-b.min);
+
+  let curMy=0,curOpp=0;
+
+  const hdr=document.createElement("div");hdr.className="match-header";
+  hdr.innerHTML=`<div class="match-round-lbl">${rName}</div><div class="match-comp-lbl">${S.simMode==="wc"?"🌍 World Cup 2026":"⭐ Champions League"}</div>`;
+  content.appendChild(hdr);
+
+  const sb=document.createElement("div");sb.className="scoreboard";
+  sb.innerHTML=`<div class="sb-team">Kurt Cup XI</div><div class="sb-score" id="live-score">0 – 0</div><div class="sb-team right">${opp}</div>`;
+  content.appendChild(sb);
+
+  const tl=document.createElement("div");tl.className="timeline-box";
+  tl.innerHTML=`<div class="tl-prog-wrap"><div class="tl-prog" id="tl-prog"></div></div><div class="tl-time" id="tl-time">0'</div><div class="tl-evs" id="tl-evs"></div>`;
+  content.appendChild(tl);
+
+  const prog=document.getElementById("tl-prog"),timeEl=document.getElementById("tl-time");
+  const evsEl=document.getElementById("tl-evs"),scoreEl=document.getElementById("live-score");
+
+  for(let step=1;step<=20;step++){
+    await sleep(140);
+    const minNow=Math.round((step/20)*90),minPrev=Math.round(((step-1)/20)*90);
+    prog.style.width=(step/20*100)+"%";timeEl.textContent=minNow+"'";
+    evts.filter(e=>e.min>minPrev&&e.min<=minNow).forEach(e=>{
+      if(e.us)curMy++;else curOpp++;
+      scoreEl.textContent=`${curMy} – ${curOpp}`;
+      const ev=document.createElement("div");ev.className=`tl-ev ${e.us?"us":"them"}`;
+      const assistTxt=e.assister?` (assist: ${e.assister})`:"";
+      ev.textContent=`${e.min}' ⚽ ${e.scorer}${e.us?assistTxt:" (OPP)"}`;
+      evsEl.appendChild(ev);
+    });
+  }
+  timeEl.textContent="90' FT";
+
+  // Track goals + assists
+  evts.filter(e=>e.us).forEach(e=>{
+    S.playerGoals[e.scorer]=(S.playerGoals[e.scorer]||0)+1;
+    if(e.assister) S.playerAssists[e.assister]=(S.playerAssists[e.assister]||0)+1;
+  });
+
+  // Penalties
+  let penWin=false,myPen=0,oppPen=0;
+  const penTakers=sh([...sq]);
+  if(draw){
+    await sleep(300);
+    const pb=document.createElement("div");pb.className="pen-box";
+    pb.innerHTML=`<div class="pen-title">Penalty Shootout</div><div class="pen-cols"><div class="pen-col" id="pen-us-${ri}"><div class="pen-col-hdr">Kurt Cup XI</div></div><div class="pen-col" id="pen-them-${ri}"><div class="pen-col-hdr">${opp}</div></div></div><div class="pen-result" id="pen-res-${ri}">0 – 0</div>`;
+    content.appendChild(pb);
+    const usCol=pb.querySelector(`#pen-us-${ri}`),themCol=pb.querySelector(`#pen-them-${ri}`),penRes=pb.querySelector(`#pen-res-${ri}`);
+    let takerIdx=0,round=0;
+    while(true){
+      await sleep(280);
+      const myScore=Math.random()<0.72;if(myScore)myPen++;
+      const taker=penTakers[takerIdx%penTakers.length].name;
+      const r1=document.createElement("div");r1.className=`pen-row ${myScore?"scored":"missed"}`;
+      r1.innerHTML=`<span class="pen-icon">${myScore?"✅":"❌"}</span><span>${taker}</span>`;
+      usCol.appendChild(r1);
+      await sleep(150);
+      const oppScore=Math.random()<0.72;if(oppScore)oppPen++;
+      const r2=document.createElement("div");r2.className=`pen-row ${oppScore?"scored":"missed"}`;
+      r2.innerHTML=`<span class="pen-icon">${oppScore?"✅":"❌"}</span><span>${opp}</span>`;
+      themCol.appendChild(r2);
+      penRes.textContent=`${myPen} – ${oppPen}`;
+      takerIdx++;round++;
+      if(round>=5){if(myPen!==oppPen)break;}
+      else{const left=5-round;if(myPen>oppPen+left||oppPen>myPen+left)break;}
+      if(round>20)break;
+    }
+    penWin=myPen>oppPen;
+    penRes.textContent=penWin?`Kurt Cup XI win ${myPen}–${oppPen} on penalties`:`${opp} win ${oppPen}–${myPen} on penalties`;
+    penRes.style.color=penWin?"var(--green)":"var(--red)";
+  }
+
+  const myScorers=evts.filter(e=>e.us).map(e=>({name:e.scorer,assister:e.assister,min:e.min}));
+  const oppScorers=evts.filter(e=>!e.us).map(e=>({name:e.scorer,min:e.min}));
+  const matchWin=win||(draw&&penWin);
+  S.matchResults.push({round:rName,opp,myG,oppG,win:matchWin,draw,penWin,myPen,oppPen,myScorers,oppScorers});
+  S.simRound++;
+
+  const isElim=!matchWin,isChamp=matchWin&&ri===4;
+  const nb=document.createElement("div");nb.className="next-btn-wrap";
+  const nextB=document.createElement("button");nextB.className="btn-base btn-primary";nextB.style.cssText="font-size:14px;padding:13px 28px";
+  if(isChamp||isElim){nextB.textContent="See result →";nextB.onclick=showFinalResult;}
+  else{nextB.textContent=`Next: ${nextOpp} — ${ROUNDS[ri+1]} →`;nextB.onclick=()=>runMatch();}
+  nb.appendChild(nextB);content.appendChild(nb);
+}
+
+function buildMatchResultsHTML(matchResults){
+  let html="";
+  matchResults.forEach((m,idx)=>{
+    const allEvts=[
+      ...m.myScorers.map(e=>({...e,us:true})),
+      ...m.oppScorers.map(e=>({...e,us:false}))
+    ].sort((a,b)=>a.min-b.min);
+    const evLines=allEvts.map(e=>{
+      const asTxt=e.us&&e.assister?` <span style="color:var(--text3);font-weight:400">(${e.assister})</span>`:"";
+      return `<div class="mrr-ev ${e.us?"us":"them"}">⚽ ${e.name} ${e.min}'${e.us?asTxt:" (OPP)"}</div>`;
+    }).join("")||`<div class="mrr-ev them" style="padding:4px 0">No goals</div>`;
+    const penNote=m.draw?`<span class="mrr-pen">(${m.penWin?"W":"L"} pens ${m.myPen}–${m.oppPen})</span>`:"";
+    const uid=`mrr-body-${idx}-${Date.now()}`;
+    html+=`<div class="mrr">
+      <div class="mrr-header" onclick="toggleMrr('${uid}',this)">
+        <span class="mrr-round">${m.round}</span>
+        <span class="mrr-opp">vs ${m.opp}</span>
+        <span class="mrr-score ${m.win?"w":"l"}">${m.myG}–${m.oppG}</span>${penNote}
+        <span class="mrr-chevron">▼</span>
+      </div>
+      <div class="mrr-body" id="${uid}" style="padding-top:8px">${evLines}</div>
+    </div>`;
+  });
+  return html;
+}
+
+function buildAwardsHTML(goals,assists){
+  const allNames=new Set([...Object.keys(goals),...Object.keys(assists)]);
+  let bestName=null,bestGA=0;
+  allNames.forEach(n=>{
+    const ga=(goals[n]||0)+(assists[n]||0);
+    if(ga>bestGA){bestGA=ga;bestName=n;}
+  });
+  const topGoals=Object.entries(goals).sort((a,b)=>b[1]-a[1]);
+  const topScorer=topGoals.length?topGoals[0]:null;
+  const bestG=bestName?goals[bestName]||0:0;
+  const bestA=bestName?assists[bestName]||0:0;
+  const bestComments=bestName?[
+    `${bestG}G ${bestA}A — ran the tournament`,
+    `Unstoppable. ${bestG} goals, ${bestA} assists`,
+    `The difference maker — ${bestG+bestA} goal contributions`
+  ][Math.floor(Math.random()*3)]:"—";
+  return `
+    <div class="award-box">
+      <div class="award-label">⚽ Top Scorer</div>
+      <div class="award-player">${topScorer?topScorer[0]:"—"}</div>
+      <div class="award-detail">${topScorer?topScorer[1]+" goal"+(topScorer[1]!==1?"s":""):"No goals"}</div>
+    </div>
+    <div class="award-box gold-box">
+      <div class="award-label">🏅 Best Player</div>
+      <div class="award-player">${bestName||"—"}</div>
+      <div class="award-detail">${bestComments}</div>
+    </div>`;
+}
+
+function showFinalResult(){
+  // Save this season
+  const last=S.matchResults[S.matchResults.length-1];
+  const ri=S.matchResults.length-1,won=last.win&&ri===4;
+  S.seasons.push({
+    mode:S.simMode,matchResults:[...S.matchResults],
+    playerGoals:{...S.playerGoals},playerAssists:{...S.playerAssists},won
+  });
+  S.tournamentPlayed=true;
+
+  showScreen("screen-result");
+  renderResultScreen();
+}
+
+function renderResultScreen(){
+  const rm=document.getElementById("result-matches");
+  const rs=document.getElementById("result-squad");
+
+  const latest=S.seasons[S.seasons.length-1];
+  const lastRi=latest.matchResults.length-1;
+  const won=latest.won;
+  const placements=[
+    {icon:"💀",text:"Out in the Round of 32",cls:""},
+    {icon:"💀",text:"Knocked Out — Round of 16",cls:""},
+    {icon:"🥉",text:"Quarter-final Exit",cls:"silver"},
+    {icon:"🥈",text:"Semi-final Heartbreak",cls:"silver"},
+    {icon:"💔",text:"Final — So Close",cls:"silver"},
+    {icon:"🏆",text:"World Cup 2026 Champions",cls:"gold"}
+  ];
+  const fi=won?5:lastRi;
+  const pl=placements[fi];
+  document.getElementById("result-hero").innerHTML=`<div class="res-icon">${pl.icon}</div><div class="res-tournament">World Cup 2026</div><div class="res-placement ${pl.cls}">${pl.text}</div>`;
+
+  const latestWins=latest.matchResults.filter(m=>m.win).length;
+  const latestLosses=latest.matchResults.length-latestWins;
+  document.getElementById("stats-grid").innerHTML=`
+    <div class="stat-box"><div class="stat-val green">${latestWins}</div><div class="stat-lbl">Wins</div></div>
+    <div class="stat-box"><div class="stat-val red">${latestLosses}</div><div class="stat-lbl">Losses</div></div>`;
+
+  document.getElementById("award-grid").innerHTML=buildAwardsHTML(latest.playerGoals,latest.playerAssists);
+  rm.innerHTML=buildMatchResultsHTML(latest.matchResults);
+
+  rs.innerHTML="";
+  getPos().forEach((pos,i)=>{
+    const p=S.squad[i];if(!p)return;
+    const rc=p.tier==="mythic"?"var(--my)":p.tier==="legendary"?"var(--le)":p.tier==="epic"?"var(--ep)":p.tier==="rare"?"var(--ra)":"var(--text)";
+    rs.innerHTML+=`<div class="squad-slot"><span class="sq-pos">${pos.pos}</span><span class="sq-rat" style="color:${rc}">${p.rating}</span><span class="sq-name">${p.name}</span><span class="sq-tier tier-badge ${p.tier}">${p.tier[0].toUpperCase()}</span></div>`;
+  });
+  document.getElementById("result-avg").textContent=getSquadAvg();
+}
+
+function toggleMrr(id,headerEl){
+  const body=document.getElementById(id);
+  const chevron=headerEl.querySelector(".mrr-chevron");
+  const isOpen=body.classList.contains("open");
+  body.classList.toggle("open",!isOpen);
+  if(chevron)chevron.classList.toggle("open",!isOpen);
+}
+
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+function goHome(){showScreen("screen-home");}
+function goDraft(){showScreen("screen-draft");}
+
+function restart(){
+  S={formation:S.formation,style:"standard",squad:[],pending:null,
+    rerollsLeft:2,freeRerollAvailable:false,specialUsed:false,currentOptions:[],
+    settingsLocked:false,
+    matchResults:[],simMode:null,simRound:0,simOpponents:[],
+    gkFlip:false,tournamentPlayed:false,
+    playerGoals:{},playerAssists:{},seasons:[]};
+  // Unlock settings UI
+  document.querySelectorAll(".f-btn").forEach(b=>b.classList.remove("locked"));
+  document.getElementById("settings-block").style.opacity="";
+  document.getElementById("rbadge").textContent="2 left";
+  document.getElementById("rbadge").className="reroll-badge";
+  document.getElementById("rbtn").disabled=true;
+  document.getElementById("pick-area").style.display="none";
+  document.getElementById("simbtn").style.display="none";
+  document.getElementById("roll-btn").disabled=false;
+  document.getElementById("free-reroll-banner").style.display="none";
+  document.getElementById("draft-title").textContent="Build your squad";
+  document.getElementById("draft-sub").textContent="Choose a formation, then spin the wheel";
+  updateDraftAvg();renderPitch();renderLeftSquad();
+  showScreen("screen-draft");
+}
+
+document.addEventListener("keydown",e=>{
+  if(e.code==="Space"&&document.getElementById("screen-draft").classList.contains("active")){
+    e.preventDefault();
+    if(!document.getElementById("roll-btn").disabled)doRoll();
+  }
+});
+
+renderPitch();
+renderLeftSquad();
+</script>
+</body>
+</html>
